@@ -424,6 +424,16 @@ setw -g popup-border-style 'fg=#00afff,bg=default'
 # timestamped pane logging in the pane's current directory, filename ends with start time
 bind W pipe-pane -o 'cd "#{pane_current_path}" && exec gawk "{ print strftime(\"%%Y-%%m-%%d %%H:%%M:%%S\"), \$0; fflush() }" >> "tmux-#{session_name}-#I-#P-%Y%m%d-%H%M%S.log"'
 
+# kill current session and switch to the last/next session (prefix + X)
+bind X run-shell 'old="#{session_name}"; client="#{client_name}"; if [ "$(tmux list-sessions 2>/dev/null | wc -l)" -le 1 ]; then tmux display-message -c "$client" "only one session, not killing"; else tmux switch-client -l -c "$client" 2>/dev/null || tmux switch-client -n -c "$client"; tmux kill-session -t "$old"; fi'
+
+# shortcut command
+bind l display-menu -T "#[fg=cyan]Shortcut command" -x C -y C \
+    "12P" "" "send-keys 'quectel123'" \
+    "Ubus get" "" {send-keys "ubus call acs GetParameterValues '{\"node_path\":\"\"}'"} \
+    "Ubus set" "" {send-keys "ubus call acs SetParameterValues '{\"node_path\":\"\",\"value\":\"\",\"type\":\"\"}'"} \
+    "get web pwd" "" "send-keys 'nvram_get DBID_SUPER_WEB_PASSWORD'" 
+
 # -- tpm -----------------------------------------------------------------------
 
 # while I don't use tpm myself, many people requested official support so here
@@ -604,9 +614,3 @@ tmux_conf_uninstall_plugins_on_reload=true
 # # /!\ do not remove the previous line
 # #     do not write below this line
 
-# shortcut command
-bind l display-menu -T "#[fg=cyan]Shortcut command" -x C -y C \
-    "12P" "" "send-keys 'quectel123'" \
-    "Ubus get" "" {send-keys "ubus call acs GetParameterValues '{\"node_path\":\"\"}'"} \
-    "Ubus set" "" {send-keys "ubus call acs SetParameterValues '{\"node_path\":\"\",\"value\":\"\",\"type\":\"\"}'"} \
-    "get web pwd" "" "send-keys 'nvram_get DBID_SUPER_WEB_PASSWORD'" 
