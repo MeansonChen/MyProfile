@@ -414,6 +414,16 @@ bind m run "cut -c3- '#{TMUX_CONF}' | sh -s _toggle_mouse" \; display 'mouse #{?
 # keep window list on the left
 set -g status-justify left
 
+# quick popup shell: right 1/3 width, full height (prefix + `)
+bind ` display-popup -E -w 33% -h 100% -x R -y 0 -d '#{pane_current_path}'
+
+# popup appearance: terminal default colours instead of tmux 3.8's gray theme default
+setw -g popup-style 'fg=default,bg=default'
+setw -g popup-border-style 'fg=#00afff,bg=default'
+
+# timestamped pane logging in the pane's current directory, filename ends with start time
+bind W pipe-pane -o 'cd "#{pane_current_path}" && exec gawk "{ print strftime(\"%%Y-%%m-%%d %%H:%%M:%%S\"), \$0; fflush() }" >> "tmux-#{session_name}-#I-#P-%Y%m%d-%H%M%S.log"'
+
 # -- tpm -----------------------------------------------------------------------
 
 # while I don't use tpm myself, many people requested official support so here
