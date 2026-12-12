@@ -427,6 +427,9 @@ bind W pipe-pane -o 'cd "#{pane_current_path}" && exec gawk "{ print strftime(\"
 # kill current session and switch to the last/next session (prefix + X)
 bind X run-shell 'old="#{session_name}"; client="#{client_name}"; if [ "$(tmux list-sessions 2>/dev/null | wc -l)" -le 1 ]; then tmux display-message -c "$client" "only one session, not killing"; else tmux switch-client -l -c "$client" 2>/dev/null || tmux switch-client -n -c "$client"; tmux kill-session -t "$old"; fi'
 
+# snapshot current pane's full scrollback to a timestamped file (prefix + S)
+bind S run-shell 'out="#{pane_current_path}/tmux-capture-#{session_name}-#I-#P-$(date +%Y%m%d-%H%M%S).log"; tmux capture-pane -pJS - -t "#{pane_id}" > "$out" && tmux display-message -c "#{client_name}" "saved: $out"'
+
 # shortcut command
 bind l display-menu -T "#[fg=cyan]Shortcut command" -x C -y C \
     "12P" "" "send-keys 'quectel123'" \
